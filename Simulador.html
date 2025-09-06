@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMULADOR - GRUPO HR</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            padding: 30px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .titulo-destaque {
+            text-align: center;
+            text-transform: uppercase;
+            color: white;
+            background-color: #003366; /* Azul escuro do logo */
+            padding: 15px 0;
+            margin: -30px -30px 20px -30px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .botao-calcular {
+            width: 100%;
+            padding: 12px;
+            background-color: #003366; /* Azul escuro do logo */
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .botao-calcular:hover {
+            background-color: #001a33; /* Um tom mais escuro para o hover */
+        }
+        #resultado {
+            margin-top: 25px;
+            padding: 20px;
+            border: 1px solid #007BFF;
+            border-radius: 5px;
+            background-color: #e7f3ff;
+        }
+        #resultado p {
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+        #resultado strong {
+            color: #004d80;
+        }
+        .resumo-custos {
+            margin-top: 15px;
+            border-top: 1px dashed #ccc;
+            padding-top: 15px;
+        }
+        .lucro-destaque {
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            background-color: #003366; /* Azul escuro do logo */
+            padding: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <h2 class="titulo-destaque">SIMULADOR - GRUPO HR</h2>
+        
+        <div class="input-group">
+            <label for="valorAvaliacao">Valor da avaliação (R$):</label>
+            <input type="number" id="valorAvaliacao" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="lanceProposto">Lance proposto (R$):</label>
+            <input type="number" id="lanceProposto" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="precoVenda">Preço de venda (R$):</label>
+            <input type="number" id="precoVenda" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="mesesVenda">Meses para venda:</label>
+            <input type="number" id="mesesVenda" step="1">
+        </div>
+        
+        <div class="input-group">
+            <label for="percentualLeiloeiro">% do Leiloeiro:</label>
+            <input type="number" id="percentualLeiloeiro" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="percentualITBI">% ITBI:</label>
+            <input type="number" id="percentualITBI" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="percentualCorretor">% Corretor:</label>
+            <input type="number" id="percentualCorretor" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="condominioMensal">Condomínio mensal (R$):</label>
+            <input type="number" id="condominioMensal" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="dividas">Dívidas (Condomínio/IPTU) (R$):</label>
+            <input type="number" id="dividas" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="registroImoveis">Registro de Imóveis (R$):</label>
+            <input type="number" id="registroImoveis" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label for="custosExtras">Custos Extras (R$):</label>
+            <input type="number" id="custosExtras" step="0.01">
+        </div>
+
+        <button onclick="calcularLucro()" class="botao-calcular">CALCULAR</button>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        function formatarMoeda(valor) {
+            return "R$ " + valor.toFixed(2).replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+        }
+
+        function calcularLucro() {
+            // Captura os valores dos campos
+            const valorAvaliacao = parseFloat(document.getElementById('valorAvaliacao').value) || 0;
+            const lanceProposto = parseFloat(document.getElementById('lanceProposto').value) || 0;
+            const precoVenda = parseFloat(document.getElementById('precoVenda').value) || 0;
+            const mesesVenda = parseFloat(document.getElementById('mesesVenda').value) || 0;
+            const percentualLeiloeiro = parseFloat(document.getElementById('percentualLeiloeiro').value) / 100 || 0;
+            const percentualITBI = parseFloat(document.getElementById('percentualITBI').value) / 100 || 0;
+            const percentualCorretor = parseFloat(document.getElementById('percentualCorretor').value) / 100 || 0;
+            const condominioMensal = parseFloat(document.getElementById('condominioMensal').value) || 0;
+            const dividas = parseFloat(document.getElementById('dividas').value) || 0;
+            const registroImoveis = parseFloat(document.getElementById('registroImoveis').value) || 0;
+            const custosExtras = parseFloat(document.getElementById('custosExtras').value) || 0;
+            
+            // Constante para IRPF
+            const IRPF_PERCENTUAL = 0.15; // 15%
+
+            if (precoVenda <= 0) {
+                document.getElementById('resultado').innerHTML = '<p>Por favor, preencha o "Preço de venda" com um valor válido.</p>';
+                return;
+            }
+
+            // 1. Calcula os custos individuais
+            const custoLeiloeiro = percentualLeiloeiro * lanceProposto;
+            const custoITBI = percentualITBI * valorAvaliacao; 
+            const custoIPTU = mesesVenda * 0.0004 * valorAvaliacao;
+            const custoCorretor = percentualCorretor * precoVenda;
+            const custoCondominioTotal = condominioMensal * mesesVenda;
+            
+            const custoDividas = dividas;
+            const custoRegistroImoveis = registroImoveis;
+            const custoCustosExtras = custosExtras;
+
+            // 2. Soma todos os custos para obter o Custo Total
+            const custoTotal = 
+                lanceProposto +
+                custoLeiloeiro +
+                custoITBI +
+                custoIPTU +
+                custoCorretor +
+                custoCondominioTotal +
+                custoDividas +
+                custoRegistroImoveis +
+                custoCustosExtras;
+
+            // 3. Calcula o Lucro Bruto
+            const lucroBruto = precoVenda - custoTotal;
+
+            // 4. Calcula o Custo com IRPF (15% sobre o Lucro Bruto)
+            const custoIRPF = lucroBruto > 0 ? lucroBruto * IRPF_PERCENTUAL : 0;
+
+            // 5. Calcula o Lucro Líquido
+            const lucroLiquido = lucroBruto - custoIRPF;
+
+            // 6. Calcula a Rentabilidade Mensal (valor monetário)
+            let rentabilidadeMensal = 0;
+            if (mesesVenda > 0) {
+                rentabilidadeMensal = lucroLiquido / mesesVenda;
+            }
+
+            // 7. Calcula o percentual de rentabilidade mensal (juros composto)
+            let rentabilidadeMensalPercentual = 0;
+            const investimentoInicial = lanceProposto + custoLeiloeiro + custoITBI + custoIPTU + custoCondominioTotal + custoDividas + custoRegistroImoveis + custoCustosExtras;
+
+            if (investimentoInicial > 0 && mesesVenda > 0) {
+                const taxaTotal = (lucroLiquido + investimentoInicial) / investimentoInicial;
+                rentabilidadeMensalPercentual = (Math.pow(taxaTotal, 1/mesesVenda) - 1) * 100;
+            }
+            
+            // 8. Apresenta o resultado com formatação
+            document.getElementById('resultado').innerHTML = `
+                <div class="resumo-custos">
+                    <h3>Resumo dos Custos:</h3>
+                    <p>Custo com Leiloeiro: <strong>${formatarMoeda(custoLeiloeiro)}</strong></p>
+                    <p>Custo com ITBI: <strong>${formatarMoeda(custoITBI)}</strong></p>
+                    <p>Custo com IPTU: <strong>${formatarMoeda(custoIPTU)}</strong></p>
+                    <p>Custo com Corretor: <strong>${formatarMoeda(custoCorretor)}</strong></p>
+                    <p>Condomínio total: <strong>${formatarMoeda(custoCondominioTotal)}</strong></p>
+                    <p>Dívidas: <strong>${formatarMoeda(custoDividas)}</strong></p>
+                    <p>Registro de Imóveis: <strong>${formatarMoeda(custoRegistroImoveis)}</strong></p>
+                    <p>Custos Extras: <strong>${formatarMoeda(custosExtras)}</strong></p>
+                </div>
+                
+                <hr>
+
+                <h3>Resumo Financeiro:</h3>
+                <p>Lucro Bruto: <strong>${formatarMoeda(lucroBruto)}</strong></p>
+                <p>Custo com IRPF (15%): <strong>${formatarMoeda(custoIRPF)}</strong></p>
+                <p>Rentabilidade Mensal: <strong>${formatarMoeda(rentabilidadeMensal)}</strong></p>
+                <p>Rentabilidade Mensal (%): <strong>${rentabilidadeMensalPercentual.toFixed(2)}%</strong></p>
+                <div class="lucro-destaque">
+                    <p>LUCRO LÍQUIDO: <strong style="color: #FFD700;">${formatarMoeda(lucroLiquido)}</strong></p>
+                </div>
+            `;
+        }
+    </script>
+
+</body>
+</html>
